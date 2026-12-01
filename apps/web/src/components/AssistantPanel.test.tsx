@@ -26,7 +26,9 @@ const cart: ApiCart = {
   totalCents: 25800,
 };
 
-function scripted(turns: AssistantEvent[][]): AssistantApi & { send: ReturnType<typeof vi.fn>; confirm: ReturnType<typeof vi.fn> } {
+function scripted(
+  turns: AssistantEvent[][],
+): AssistantApi & { send: ReturnType<typeof vi.fn>; confirm: ReturnType<typeof vi.fn> } {
   let next = 0;
   const play = async (onEvent: EventHandler) => {
     for (const event of turns[next] ?? []) onEvent(event);
@@ -34,7 +36,9 @@ function scripted(turns: AssistantEvent[][]): AssistantApi & { send: ReturnType<
   };
   return {
     send: vi.fn(async (_cartId: string, _message: string, onEvent: EventHandler) => play(onEvent)),
-    confirm: vi.fn(async (_cartId: string, _id: string, _approve: boolean, onEvent: EventHandler) => play(onEvent)),
+    confirm: vi.fn(async (_cartId: string, _id: string, _approve: boolean, onEvent: EventHandler) =>
+      play(onEvent),
+    ),
   };
 }
 
@@ -49,7 +53,13 @@ describe('AssistantPanel', () => {
     const user = userEvent.setup();
     const assistant = scripted([
       [
-        { type: 'tool', name: 'add_to_cart', input: { productId: 'zephyr-a10', quantity: 2 }, ok: true, summary: 'cart updated' },
+        {
+          type: 'tool',
+          name: 'add_to_cart',
+          input: { productId: 'zephyr-a10', quantity: 2 },
+          ok: true,
+          summary: 'cart updated',
+        },
         { type: 'cart', cart },
         { type: 'text', delta: 'Added two ' },
         { type: 'text', delta: 'Zephyr A10s.' },
@@ -69,14 +79,25 @@ describe('AssistantPanel', () => {
       expect.objectContaining({ productId: 'zephyr-a10', priceCents: 12900, quantity: 2 }),
     ]);
     expect(await screen.findByText(/Last turn: 960 tokens/)).toBeInTheDocument();
-    expect(assistant.send).toHaveBeenCalledWith(CART_ID, 'add two of the cheapest phones', expect.any(Function), expect.any(AbortSignal));
+    expect(assistant.send).toHaveBeenCalledWith(
+      CART_ID,
+      'add two of the cheapest phones',
+      expect.any(Function),
+      expect.any(AbortSignal),
+    );
   });
 
   it('asks the shopper before a destructive change, then sends the decision back', async () => {
     const user = userEvent.setup();
     const assistant = scripted([
       [
-        { type: 'confirm', toolUseId: 'clear-1', name: 'clear_cart', input: {}, reason: 'This empties the whole cart.' },
+        {
+          type: 'confirm',
+          toolUseId: 'clear-1',
+          name: 'clear_cart',
+          input: {},
+          reason: 'This empties the whole cart.',
+        },
         { type: 'stop', reason: 'awaiting_confirmation' },
       ],
       [
@@ -94,7 +115,15 @@ describe('AssistantPanel', () => {
     expect(within(dialog).getByText('This empties the whole cart.')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Yes, do it' }));
 
-    await waitFor(() => expect(assistant.confirm).toHaveBeenCalledWith(CART_ID, 'clear-1', true, expect.any(Function), expect.any(AbortSignal)));
+    await waitFor(() =>
+      expect(assistant.confirm).toHaveBeenCalledWith(
+        CART_ID,
+        'clear-1',
+        true,
+        expect.any(Function),
+        expect.any(AbortSignal),
+      ),
+    );
     expect(await screen.findByText('Your bag is empty.')).toBeInTheDocument();
     expect(onCartChange).toHaveBeenLastCalledWith([]);
   });
@@ -103,7 +132,13 @@ describe('AssistantPanel', () => {
     const user = userEvent.setup();
     const assistant = scripted([
       [
-        { type: 'confirm', toolUseId: 'clear-1', name: 'clear_cart', input: {}, reason: 'This empties the whole cart.' },
+        {
+          type: 'confirm',
+          toolUseId: 'clear-1',
+          name: 'clear_cart',
+          input: {},
+          reason: 'This empties the whole cart.',
+        },
         { type: 'stop', reason: 'awaiting_confirmation' },
       ],
       [{ type: 'stop', reason: 'done' }],
@@ -114,14 +149,26 @@ describe('AssistantPanel', () => {
     await user.click(screen.getByRole('button', { name: 'send' }));
     await user.click(await screen.findByRole('button', { name: 'No, leave it' }));
 
-    await waitFor(() => expect(assistant.confirm).toHaveBeenCalledWith(CART_ID, 'clear-1', false, expect.any(Function), expect.any(AbortSignal)));
+    await waitFor(() =>
+      expect(assistant.confirm).toHaveBeenCalledWith(
+        CART_ID,
+        'clear-1',
+        false,
+        expect.any(Function),
+        expect.any(AbortSignal),
+      ),
+    );
   });
 
   it('shows the server error in the conversation rather than failing silently', async () => {
     const user = userEvent.setup();
     const assistant = scripted([
       [
-        { type: 'error', code: 'model_unavailable', message: 'The assistant is unavailable right now. Try again.' },
+        {
+          type: 'error',
+          code: 'model_unavailable',
+          message: 'The assistant is unavailable right now. Try again.',
+        },
         { type: 'stop', reason: 'done' },
       ],
     ]);

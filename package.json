@@ -14,7 +14,7 @@
     "build": "pnpm -r build",
     "test": "vitest run",
     "typecheck": "pnpm -r --workspace-concurrency=1 typecheck",
-    "lint": "eslint . && prettier --check .",
+    "lint": "eslint . && prettier --check \"**/*.{js,jsx,ts,tsx,mjs,cjs,json,md,yml,yaml,css,html}\" \"!**/node_modules/**\" \"!**/dist/**\"",
     "format": "prettier --write .",
     "diagrams": "python tools/diagrams/render.py",
     "diagrams:check": "python tools/diagrams/render.py --check"

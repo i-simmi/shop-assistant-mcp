@@ -20,11 +20,17 @@ describe('API client', () => {
     respond(409, { error: { code: 'cart_rule', message: 'Mug Warmer is sold out.' } });
     const attempt = cartApi.addItem('cart-test-0001', 'mug-warmer', 1);
     await expect(attempt).rejects.toBeInstanceOf(ApiError);
-    await expect(attempt).rejects.toMatchObject({ status: 409, code: 'cart_rule', message: 'Mug Warmer is sold out.' });
+    await expect(attempt).rejects.toMatchObject({
+      status: 409,
+      code: 'cart_rule',
+      message: 'Mug Warmer is sold out.',
+    });
   });
 
   it('sends only the filters that are set', async () => {
-    const fetchMock = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ total: 0, shown: 0, products: [] })));
+    const fetchMock = vi.fn<typeof fetch>(
+      async () => new Response(JSON.stringify({ total: 0, shown: 0, products: [] })),
+    );
     vi.stubGlobal('fetch', fetchMock);
     await listProducts({ query: 'waterproof', maxPrice: 100 });
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/products?query=waterproof&maxPrice=100');
