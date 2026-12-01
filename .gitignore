@@ -7,10 +7,20 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies and build output
 node_modules
 dist
 dist-ssr
+coverage
 *.local
+
+# Secrets and local data (the cart database lives under data/ at runtime)
+.env
+.env.*
+!.env.example
+data/
+*.sqlite
+*.sqlite-journal
 
 # Editor directories and files
 .vscode/*

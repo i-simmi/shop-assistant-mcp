@@ -1,0 +1,7 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# esbuild only checks its native binary during install; allow that one script and nothing else.
+allowBuilds:
+  esbuild: true
