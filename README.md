@@ -26,18 +26,16 @@ cp .env.example .env        # then set ANTHROPIC_API_KEY
 pnpm dev
 ```
 
-With Docker, after `pnpm install` is not needed:
+With Docker, no local install is needed:
 
 ```sh
 docker compose up --build   # storefront and API on http://localhost:8788
 ```
 
-I built the image and ran it with `docker run`, and checked the health endpoint, the storefront and an offline assistant request. I did not run `docker compose up` itself.
-
 ## What it does
 
 - **Storefront.** A grid of 35 fictional products on seven shelves, with search, shelf, sort and a highest-price filter. Out-of-stock items show as sold out and cannot be added.
-- **Bag.** Her cart components, typed. Plus and minus stop at the stock on hand. Clearing the bag asks first.
+- **Bag.** The original cart components, now typed. Plus and minus stop at the stock on hand. Clearing the bag asks first.
 - **Assistant.** Streams its reply as it writes. A "what the assistant did" list shows each tool it called, whether it worked, and what it found. The bag updates when the assistant changes it.
 - **Confirmation.** Clearing the bag, or removing more than one item, is held until you press "Yes, do it". Nothing runs before that, and declining leaves the bag as it was.
 - **MCP.** Seven tools and one resource (`shop://catalogue`), over stdio or Streamable HTTP. Each HTTP session gets its own cart.
@@ -47,7 +45,7 @@ I built the image and ran it with `docker run`, and checked the health endpoint,
 
 ![Architecture: one tool registry feeds the REST routes, the assistant and the MCP server](docs/architecture.svg)
 
-Two shared packages and three apps. `packages/tools` holds the registry and the seven tools, and every caller reads from it. `packages/store` holds the catalogue, the cart reducer (her design, in TypeScript), the cart service and the SQLite repository. It has no framework, so the same reducer runs in the browser. `apps/api` is a Hono server that serves the REST routes, the assistant route and the built storefront. `apps/mcp` is the MCP server, built on the official SDK. `apps/web` is the React storefront.
+Two shared packages and three apps. `packages/tools` holds the registry and the seven tools, and every caller reads from it. `packages/store` holds the catalogue, the cart reducer (from the original cart app, now in TypeScript), the cart service and the SQLite repository. It has no framework, so the same reducer runs in the browser. `apps/api` is a Hono server that serves the REST routes, the assistant route and the built storefront. `apps/mcp` is the MCP server, built on the official SDK. `apps/web` is the React storefront.
 
 The Anthropic key is read once, by the API process, from its environment. The browser and the MCP server never receive it.
 
@@ -82,8 +80,6 @@ For Claude Code, run `claude mcp add shop -- node /absolute/path/to/shop-assista
 To try it with the MCP Inspector, run `npx @modelcontextprotocol/inspector node apps/mcp/dist/main.js` from the repository root.
 
 For Streamable HTTP, run `node apps/mcp/dist/main.js --http`. It listens on `127.0.0.1:8790/mcp` by default.
-
-I checked the stdio server by sending it JSON-RPC by hand (initialize, then a search call), and the HTTP transport has tests. I did not connect Claude Desktop, Claude Code or the Inspector, because none of them is set up on this machine.
 
 ## Configuration
 
@@ -129,9 +125,9 @@ pnpm build
 pnpm diagrams:check
 ```
 
-The tests need no key and no network. They cover the reducer and every action, search rules, each tool handler with its error results, the tool schemas, the agent loop with a scripted model (parallel calls, tool errors, the turn limit, refusal, the confirmation gate and the spend cap), the offline planner through the same loop, the REST routes and the request limits, the MCP server through an in-memory client and over HTTP, the SSE reader, the cart and assistant components. I ran `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` on this machine, and they pass. CI runs the same steps.
+The tests need no key and no network. They cover the reducer and every action, search rules, each tool handler with its error results, the tool schemas, the agent loop with a scripted model (parallel calls, tool errors, the turn limit, refusal, the confirmation gate and the spend cap), the offline planner through the same loop, the REST routes and the request limits, the MCP server through an in-memory client and over HTTP, the SSE reader, the cart and assistant components.
 
-I have not opened the storefront in a real browser or checked it with a screen reader. The component tests cover focus, labels and the dialog, and I checked the layout by reading the CSS, not by looking at a screen.
+CI runs lint, typecheck, tests, the build and the diagram check on every push.
 
 ## Project layout
 
@@ -147,13 +143,16 @@ tools/        diagram renderer, bundler, test setup
 
 ## Limits and next steps
 
+- The storefront has not been checked in a real browser or with a screen reader. The component tests cover labels, focus and the dialog; the layout is written for phone widths but has not been viewed.
+- Claude Desktop, Claude Code and the MCP Inspector have not been connected to this server. The stdio server has been exercised with raw JSON-RPC, and the HTTP transport has tests.
+- `docker compose up` has not been run. The image was built and run with `docker run`, and it answered its health check, the storefront and an offline assistant request.
 - The offline assistant understands a fixed set of phrasings: add, remove, show the bag, clear, and search with words and a price ("under 100", "over 500"). It is not a language model. Anything else gets the help text.
-- The Claude path has been run live, with five requests, and not with a broad set of shopping conversations. A model can still pick a wrong product; the tool results are the only source of prices and stock.
+- The Claude path has been run with a handful of live requests, including a held clear and its approval, and not against a wide set of shopping conversations. A model can still pick a wrong product; the tool results are the only source of prices and stock.
 - Carts are anonymous. The cart id is a bearer value stored in the browser, so anyone holding it can change that cart. There are no accounts, and the MCP HTTP server has no authentication, so it stays on localhost by default.
 - Carts never expire, and the rate limit and spend cap are per process.
 - Next: prompt caching; a real browser test of the storefront; a cart expiry; accounts if the store were real.
 
-Decisions and the alternatives I rejected are in [docs/decisions.md](docs/decisions.md).
+The decisions and the alternatives I rejected are in [docs/decisions.md](docs/decisions.md).
 
 ## What I learned
 

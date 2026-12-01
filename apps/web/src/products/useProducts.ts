@@ -11,25 +11,32 @@ export interface ProductsState {
   readonly error: string | null;
 }
 
+interface Result {
+  readonly key: string;
+  readonly products: readonly Product[];
+  readonly total: number;
+  readonly error: string | null;
+}
+
 // Waits briefly after the last change so typing in the search box does not send a request per key.
+// Each result is tagged with the filters it answers, so a late answer for old filters is ignored.
 export function useProducts(filters: ProductFilters): ProductsState {
-  const [state, setState] = useState<ProductsState>({ products: [], total: 0, loading: true, error: null });
+  const [result, setResult] = useState<Result | null>(null);
   const key = JSON.stringify(filters);
 
   useEffect(() => {
     let current = true;
-    setState((previous) => ({ ...previous, loading: true, error: null }));
     const timer = window.setTimeout(() => {
       listProducts(JSON.parse(key) as ProductFilters).then(
         (list) => {
-          if (current) setState({ products: list.products, total: list.total, loading: false, error: null });
+          if (current) setResult({ key, products: list.products, total: list.total, error: null });
         },
         (error: unknown) => {
           if (current) {
-            setState({
+            setResult({
+              key,
               products: [],
               total: 0,
-              loading: false,
               error: error instanceof Error ? error.message : 'The catalogue could not be loaded.',
             });
           }
@@ -42,5 +49,11 @@ export function useProducts(filters: ProductFilters): ProductsState {
     };
   }, [key]);
 
-  return state;
+  const answered = result?.key === key;
+  return {
+    products: answered ? result.products : [],
+    total: answered ? result.total : 0,
+    loading: !answered,
+    error: answered ? result.error : null,
+  };
 }
