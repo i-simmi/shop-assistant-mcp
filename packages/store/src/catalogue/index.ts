@@ -5,6 +5,7 @@ export {
   MAX_LIMIT,
   SORT_ORDERS,
   searchProducts,
+  tokenise,
   type SearchCriteria,
   type SearchResult,
   type SortOrder,
