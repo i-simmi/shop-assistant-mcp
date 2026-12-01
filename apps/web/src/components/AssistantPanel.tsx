@@ -73,10 +73,7 @@ export function AssistantPanel({ cartId, onCartChange, assistant = assistantApi 
       }
       case 'tool': {
         const id = newId();
-        setTrail((previous) => [
-          ...previous,
-          { id, name: event.name, ok: event.ok, summary: event.summary },
-        ]);
+        setTrail((previous) => [...previous, { id, name: event.name, ok: event.ok, summary: event.summary }]);
         return;
       }
       case 'confirm':
@@ -100,7 +97,9 @@ export function AssistantPanel({ cartId, onCartChange, assistant = assistantApi 
     }
   }
 
-  async function run(start: (onEvent: (event: AssistantEvent) => void, signal: AbortSignal) => Promise<void>) {
+  async function run(
+    start: (onEvent: (event: AssistantEvent) => void, signal: AbortSignal) => Promise<void>,
+  ) {
     inFlight.current?.abort();
     const controller = new AbortController();
     inFlight.current = controller;
@@ -150,7 +149,11 @@ export function AssistantPanel({ cartId, onCartChange, assistant = assistantApi 
             {message.text}
           </p>
         ))}
-        {busy && <p role="status" className="assistant-status">The assistant is answering…</p>}
+        {busy && (
+          <p role="status" className="assistant-status">
+            The assistant is answering…
+          </p>
+        )}
       </div>
 
       {trail.length > 0 && (
@@ -185,7 +188,11 @@ export function AssistantPanel({ cartId, onCartChange, assistant = assistantApi 
             onChange={(event) => setDraft(event.target.value)}
             disabled={busy || pending !== null}
           />
-          <button type="submit" className="btn" disabled={busy || pending !== null || draft.trim().length === 0}>
+          <button
+            type="submit"
+            className="btn"
+            disabled={busy || pending !== null || draft.trim().length === 0}
+          >
             send
           </button>
         </div>

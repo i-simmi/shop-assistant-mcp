@@ -30,7 +30,9 @@ async function stream(
   if (!response.ok) {
     const text = await response.text();
     const problem = errorBodySchema.safeParse(text.length > 0 ? JSON.parse(text) : undefined);
-    const message = problem.success ? problem.data.error.message : `The request failed (status ${response.status}).`;
+    const message = problem.success
+      ? problem.data.error.message
+      : `The request failed (status ${response.status}).`;
     throw new ApiError(response.status, problem.success ? problem.data.error.code : 'http_error', message);
   }
   if (!response.body) {

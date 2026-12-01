@@ -62,7 +62,11 @@ async function send<T extends z.ZodType>(
 
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    throw new ApiError(response.status, 'bad_response', 'The server sent a response the app does not understand.');
+    throw new ApiError(
+      response.status,
+      'bad_response',
+      'The server sent a response the app does not understand.',
+    );
   }
   return parsed.data;
 }

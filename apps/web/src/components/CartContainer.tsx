@@ -17,7 +17,11 @@ export function CartContainer() {
         <h2 id="cart-title">your bag</h2>
       </header>
 
-      {loading && <p role="status" className="cart-status">Loading your bag…</p>}
+      {loading && (
+        <p role="status" className="cart-status">
+          Loading your bag…
+        </p>
+      )}
       {error && (
         <p role="alert" className="cart-error">
           {error}{' '}

@@ -13,7 +13,10 @@ export function takeEvents(buffer: string): { events: string[]; rest: string } {
   return { events, rest };
 }
 
-export async function readEvents(body: ReadableStream<Uint8Array>, onData: (data: string) => void): Promise<void> {
+export async function readEvents(
+  body: ReadableStream<Uint8Array>,
+  onData: (data: string) => void,
+): Promise<void> {
   const reader = body.getReader();
   // stream: true keeps a multi-byte character that is split across two chunks intact.
   const decoder = new TextDecoder();

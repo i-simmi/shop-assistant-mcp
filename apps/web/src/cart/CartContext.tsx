@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useReducer, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useReducer,
+  useState,
+  type ReactNode,
+} from 'react';
 import {
   ADD_ITEM,
   CLEAR_CART,
@@ -53,7 +61,10 @@ export function CartProvider({ children, api = cartApi, cartId: givenCartId }: C
   const [state, dispatch] = useReducer(cartReducer, initialCartState);
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const show = useCallback((items: readonly CartItem[]) => dispatch({ type: DISPLAY, payload: { items } }), []);
+  const show = useCallback(
+    (items: readonly CartItem[]) => dispatch({ type: DISPLAY, payload: { items } }),
+    [],
+  );
 
   const refresh = useCallback(
     () =>

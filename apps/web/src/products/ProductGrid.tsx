@@ -45,7 +45,10 @@ export function ProductGrid() {
         </label>
         <label>
           Sort
-          <select value={filters.sort} onChange={(event) => setFilters({ ...filters, sort: event.target.value })}>
+          <select
+            value={filters.sort}
+            onChange={(event) => setFilters({ ...filters, sort: event.target.value })}
+          >
             {Object.entries(SORT_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
