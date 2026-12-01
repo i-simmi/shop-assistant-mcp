@@ -14,6 +14,7 @@ export function presentCart(view: CartView): { [key: string]: JsonValue } {
       name: item.name,
       quantity: item.quantity,
       unitPrice: formatCents(item.priceCents),
+      unitPriceCents: item.priceCents,
       lineTotal: formatCents(item.priceCents * item.quantity),
     })),
     totalQuantity: view.totalQuantity,

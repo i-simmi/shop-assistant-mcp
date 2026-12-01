@@ -95,10 +95,19 @@ describe('JSON schema generated from the registry', () => {
     }
   });
 
-  it('removes numeric bounds from the model copy, so strict tool use accepts it', () => {
+  it('removes length and number bounds from the model copy, so strict tool use accepts it', () => {
     for (const tool of TOOLS) {
       const keywords = keywordsIn(toJsonSchema(tool));
-      for (const banned of ['minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum']) {
+      for (const banned of [
+        'minimum',
+        'maximum',
+        'exclusiveMinimum',
+        'exclusiveMaximum',
+        'maxItems',
+        'minItems',
+        'maxLength',
+        'minLength',
+      ]) {
         expect(keywords.has(banned), `${tool.name} still has ${banned}`).toBe(false);
       }
     }
