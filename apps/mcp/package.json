@@ -1,0 +1,20 @@
+{
+  "name": "@shop/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/main.ts",
+    "start": "node dist/main.js",
+    "build": "node ../../tools/build-app.mjs src/main.ts dist/main.js",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@shop/store": "workspace:*",
+    "@shop/tools": "workspace:*",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  }
+}

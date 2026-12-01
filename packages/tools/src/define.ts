@@ -22,6 +22,8 @@ export interface RegisteredTool {
   readonly name: string;
   readonly description: string;
   readonly inputSchema: z.ZodObject;
+  // True when some input of this tool can need confirmation, so a client can offer a confirm argument.
+  readonly canRequireConfirmation: boolean;
   requiresConfirmationFor(rawInput: unknown): boolean;
   execute(context: ToolContext, rawInput: unknown): ToolResult;
 }
@@ -31,6 +33,8 @@ export function defineTool<Schema extends z.ZodObject>(definition: ToolDefinitio
     name: definition.name,
     description: definition.description,
     inputSchema: definition.inputSchema,
+    canRequireConfirmation:
+      definition.requiresConfirmation === true || typeof definition.requiresConfirmation === 'function',
     requiresConfirmationFor(rawInput) {
       const parsed = definition.inputSchema.safeParse(rawInput);
       if (!parsed.success) return false;
