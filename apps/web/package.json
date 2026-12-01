@@ -6,12 +6,16 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@shop/store": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-icons": "5.7.0"
+    "react-icons": "5.7.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "6.3.0",
