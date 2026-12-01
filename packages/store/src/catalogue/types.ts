@@ -5,15 +5,7 @@
  */
 
 /** The shelves of the store. Kept as a closed list so searches can filter on them exactly. */
-export const CATEGORIES = [
-  'phone',
-  'audio',
-  'computer',
-  'wearable',
-  'home',
-  'outdoor',
-  'accessory',
-] as const;
+export const CATEGORIES = ['phone', 'audio', 'computer', 'wearable', 'home', 'outdoor', 'accessory'] as const;
 
 /** One of the shelves in {@link CATEGORIES}. */
 export type Category = (typeof CATEGORIES)[number];

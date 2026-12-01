@@ -172,7 +172,9 @@ describe('cartReducer: the original actions', () => {
 
   it('throws for an action type it does not know, because that is a caller bug', () => {
     const unknown = { type: 'NOT_AN_ACTION' } as unknown as CartAction;
-    expect(() => cartReducer(initialCartState, unknown)).toThrow('No matching cart action type: NOT_AN_ACTION');
+    expect(() => cartReducer(initialCartState, unknown)).toThrow(
+      'No matching cart action type: NOT_AN_ACTION',
+    );
   });
 });
 

@@ -53,7 +53,9 @@ describe('searchProducts', () => {
   it('applies an inclusive price range in cents', () => {
     const result = seeded.search({ minPriceCents: 5000, maxPriceCents: 10000, sort: 'price_asc' });
     expect(result.items.every((p) => p.priceCents >= 5000 && p.priceCents <= 10000)).toBe(true);
-    expect(result.items.map((p) => p.priceCents)).toEqual([...result.items.map((p) => p.priceCents)].sort((a, b) => a - b));
+    expect(result.items.map((p) => p.priceCents)).toEqual(
+      [...result.items.map((p) => p.priceCents)].sort((a, b) => a - b),
+    );
   });
 
   it('sorts by price in both directions and by name', () => {
