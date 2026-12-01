@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    image: shop-assistant-mcp:local
+    ports:
+      - '8788:8788'
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - shop-data:/data
+    restart: unless-stopped
+
+volumes:
+  shop-data:

@@ -1,0 +1,13 @@
+node_modules
+**/node_modules
+**/dist
+**/coverage
+.git
+.env
+.env.*
+!.env.example
+data
+**/*.sqlite
+*.log
+# A leftover of the old ESLint config, still in the repo (to be deleted by hand).
+apps/web/.eslintrc.cjs.old
