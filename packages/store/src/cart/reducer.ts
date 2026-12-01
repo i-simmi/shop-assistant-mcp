@@ -1,13 +1,5 @@
-/**
- * The cart reducer. This is the original cart app's design (action types, a Map of
- * lines, copy-on-write updates) extended with add-to-cart and set-quantity, plus stock
- * checks. It is pure: it never mutates the state it receives, so a test can compare
- * the before and after states.
- *
- * Rules that a failed action follows: the cart does not change, and state.error says
- * why in words a shopper or a model can read. A failed action is not a thrown error,
- * because a shopper typing a quantity too large is normal, not a bug.
- */
+// A refused action leaves the cart alone and sets state.error. It does not throw: a shopper
+// asking for too many units is normal, not a bug. Only an unknown action type throws.
 import {
   ADD_ITEM,
   CLEAR_CART,
@@ -23,24 +15,20 @@ import {
 } from './actions';
 import type { Cart, CartItem, CartState } from './types';
 
-/** The state a new cart starts in. */
 export const initialCartState: CartState = {
   cart: new Map(),
   loading: false,
   error: null,
 };
 
-/** Returns a copy of the state with a new cart and no error. */
 function withCart(state: CartState, cart: Cart): CartState {
   return { ...state, cart, error: null };
 }
 
-/** Returns a copy of the state that keeps the cart and reports an error. */
 function withError(state: CartState, message: string): CartState {
   return { ...state, error: message };
 }
 
-/** Explains why a quantity cannot be put in the cart, or returns null when it can. */
 function stockProblem(product: ProductSnapshot, wanted: number): string | null {
   if (product.stock <= 0) {
     return `${product.name} is sold out.`;
@@ -51,15 +39,6 @@ function stockProblem(product: ProductSnapshot, wanted: number): string | null {
   return null;
 }
 
-/** True when the number is a whole number of units, at least one. */
-function isPositiveWhole(value: number): boolean {
-  return Number.isInteger(value) && value > 0;
-}
-
-/**
- * Applies one action to the cart state and returns the next state.
- * Throws only for an action type it does not know, which is a programming error.
- */
 export function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case CLEAR_CART:
@@ -68,7 +47,7 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
     case REMOVE: {
       const { productId } = action.payload;
       if (!state.cart.has(productId)) {
-        return withError(state, `That product is not in the cart.`);
+        return withError(state, 'That product is not in the cart.');
       }
       const next = new Map(state.cart);
       next.delete(productId);
@@ -79,7 +58,7 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
       const { productId } = action.payload;
       const item = state.cart.get(productId);
       if (!item) {
-        return withError(state, `That product is not in the cart.`);
+        return withError(state, 'That product is not in the cart.');
       }
       const problem = stockProblem(item, item.quantity + 1);
       if (problem) {
@@ -92,9 +71,9 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
       const { productId } = action.payload;
       const item = state.cart.get(productId);
       if (!item) {
-        return withError(state, `That product is not in the cart.`);
+        return withError(state, 'That product is not in the cart.');
       }
-      // Taking the last unit removes the line, the same as the original cart app.
+      // Taking the last unit removes the line, as the original app did.
       if (item.quantity === 1) {
         const next = new Map(state.cart);
         next.delete(productId);
@@ -105,8 +84,8 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
 
     case ADD_ITEM: {
       const { product, quantity } = action.payload;
-      if (!isPositiveWhole(quantity)) {
-        return withError(state, `The quantity must be a whole number of at least 1.`);
+      if (!Number.isInteger(quantity) || quantity < 1) {
+        return withError(state, 'The quantity must be a whole number of at least 1.');
       }
       const existing = state.cart.get(product.productId)?.quantity ?? 0;
       const total = existing + quantity;
@@ -120,7 +99,7 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
     case SET_QUANTITY: {
       const { product, quantity } = action.payload;
       if (!Number.isInteger(quantity) || quantity < 0) {
-        return withError(state, `The quantity must be a whole number, zero or more.`);
+        return withError(state, 'The quantity must be a whole number, zero or more.');
       }
       if (quantity === 0) {
         const next = new Map(state.cart);
@@ -146,14 +125,12 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
       return { ...state, error: null };
 
     default: {
-      // An action type this reducer does not know is a bug in the caller, so fail loudly.
       const unknown: never = action;
       throw new Error(`No matching cart action type: ${(unknown as { type: string }).type}`);
     }
   }
 }
 
-/** Builds a cart line from a product snapshot and a quantity. */
 function lineFor(product: ProductSnapshot, quantity: number): CartItem {
   return {
     productId: product.productId,
@@ -164,7 +141,7 @@ function lineFor(product: ProductSnapshot, quantity: number): CartItem {
   };
 }
 
-/** Copies the cart and puts one line in it, leaving the original Map untouched. */
+// Copy-on-write: the Map the caller holds is never changed.
 function replaceLine(cart: Cart, line: CartItem): Cart {
   const next = new Map(cart);
   next.set(line.productId, line);

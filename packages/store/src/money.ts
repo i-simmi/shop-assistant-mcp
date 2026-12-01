@@ -1,10 +1,5 @@
-/**
- * Money helpers. Every amount in the system is an integer number of cents, so
- * adding and multiplying never picks up floating point error. Only the display
- * layer turns cents into a string.
- */
+// Amounts are integer cents everywhere; only the display layer turns them into a string.
 
-/** Formats an integer amount of cents as a US dollar string, for example 1999 becomes "$19.99". */
 export function formatCents(cents: number): string {
   if (!Number.isInteger(cents)) {
     throw new RangeError(`Money must be whole cents, got ${cents}`);
@@ -16,10 +11,7 @@ export function formatCents(cents: number): string {
   return `${sign}$${dollars.toLocaleString('en-US')}.${remainder}`;
 }
 
-/**
- * Converts a dollar amount typed by a person or a model (for example 499.5) into cents.
- * Rounds to the nearest cent so that 0.1 + 0.2 style inputs still give a whole number.
- */
+// Rounding, not truncation: 0.1 + 0.2 dollars is 30 cents, not 29.
 export function dollarsToCents(dollars: number): number {
   return Math.round(dollars * 100);
 }

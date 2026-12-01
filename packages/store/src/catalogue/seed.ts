@@ -1,8 +1,4 @@
-/**
- * The seed catalogue: 35 products on seven shelves. Brands are invented so the demo
- * does not imply a real company's products. Stock is deliberately uneven: a few items
- * are sold out, so the out-of-stock path can be tried in the demo and in the tests.
- */
+// Brands are invented. Two items are sold out on purpose, so the out-of-stock path shows up in the demo.
 import type { Product } from './types';
 
 export const SEED_PRODUCTS: readonly Product[] = [

@@ -1,13 +1,9 @@
-/**
- * The two tools that read the catalogue: search and single-product lookup.
- * Prices come out as text ("$19.99") for a model to quote, and as cents for code.
- */
 import { CATEGORIES, dollarsToCents, formatCents, MAX_LIMIT, SORT_ORDERS, type Product } from '@shop/store';
 import { z } from 'zod';
 import { defineTool } from '../define';
 import { fail, succeed, type JsonValue } from '../result';
 
-/** The product fields a model or a shopper sees. The description is data, shown as text, never run. */
+// Prices go out as text for the model to quote, and as cents for code.
 export function presentProduct(product: Product): { [key: string]: JsonValue } {
   return {
     id: product.id,
@@ -23,16 +19,31 @@ export function presentProduct(product: Product): { [key: string]: JsonValue } {
 }
 
 const searchInput = z.object({
-  query: z.string().min(1).max(200).optional().describe('Words that must all appear in the name, tags, category or description.'),
+  query: z
+    .string()
+    .min(1)
+    .max(200)
+    .optional()
+    .describe('Words that must all appear in the name, tags, category or description.'),
   category: z.enum(CATEGORIES).optional(),
-  tag: z.string().min(1).max(60).optional().describe('An exact tag such as "waterproof" or "noise-cancelling".'),
+  tag: z
+    .string()
+    .min(1)
+    .max(60)
+    .optional()
+    .describe('An exact tag such as "waterproof" or "noise-cancelling".'),
   minPrice: z.number().min(0).optional().describe('Lowest price in dollars.'),
   maxPrice: z.number().min(0).optional().describe('Highest price in dollars.'),
   sort: z.enum(SORT_ORDERS).optional().describe('Default "relevance". Use "price_asc" for cheapest first.'),
-  limit: z.number().int().min(1).max(MAX_LIMIT).optional().describe(`How many products to return, 1 to ${MAX_LIMIT}. Default 10.`),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_LIMIT)
+    .optional()
+    .describe(`How many products to return, 1 to ${MAX_LIMIT}. Default 10.`),
 });
 
-/** Searches the catalogue by words, shelf, tag and price. Returns the matches and the total count. */
 export const searchProductsTool = defineTool({
   name: 'search_products',
   description: [
@@ -65,10 +76,13 @@ export const searchProductsTool = defineTool({
 });
 
 const getProductInput = z.object({
-  productId: z.string().min(1).max(100).describe('The product id, for example "nova-pulse-9", as returned by search_products.'),
+  productId: z
+    .string()
+    .min(1)
+    .max(100)
+    .describe('The product id, for example "nova-pulse-9", as returned by search_products.'),
 });
 
-/** Looks one product up by its id. */
 export const getProductTool = defineTool({
   name: 'get_product',
   description: [
@@ -81,7 +95,10 @@ export const getProductTool = defineTool({
   run({ store }, input) {
     const product = store.catalogue.get(input.productId);
     if (!product) {
-      return fail('unknown_product', `No product has the id "${input.productId}". Search the catalogue for the right id.`);
+      return fail(
+        'unknown_product',
+        `No product has the id "${input.productId}". Search the catalogue for the right id.`,
+      );
     }
     return succeed({ product: presentProduct(product) });
   },

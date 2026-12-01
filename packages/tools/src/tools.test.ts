@@ -144,13 +144,17 @@ describe('search_products', () => {
   it('returns matching products with prices as text and cents', () => {
     const data = succeeded(call('search_products', { query: 'waterproof', category: 'audio' })).data;
     const products = data.products as Array<{ id: string; price: string; priceCents: number }>;
-    expect(products.map((p) => p.id)).toEqual(expect.arrayContaining(['wave-splash-speaker', 'trail-boom-speaker']));
+    expect(products.map((p) => p.id)).toEqual(
+      expect.arrayContaining(['wave-splash-speaker', 'trail-boom-speaker']),
+    );
     expect(products[0]?.price).toMatch(/^\$\d+\.\d{2}$/);
     expect(typeof products[0]?.priceCents).toBe('number');
   });
 
   it('converts dollar bounds to cents for the search', () => {
-    const data = succeeded(call('search_products', { tag: 'waterproof', maxPrice: 100, sort: 'price_asc' })).data;
+    const data = succeeded(
+      call('search_products', { tag: 'waterproof', maxPrice: 100, sort: 'price_asc' }),
+    ).data;
     const products = data.products as Array<{ id: string }>;
     expect(products.map((p) => p.id)).toEqual(['dry-pouch-10l', 'aqua-swim-band', 'wave-splash-speaker']);
     expect(data.total).toBe(3);

@@ -1,4 +1,3 @@
-/** Public entry point for the catalogue: the product types, the seed data, search and the catalogue itself. */
 export { createCatalogue, type Catalogue } from './catalogue';
 export { SEED_PRODUCTS } from './seed';
 export {

@@ -1,15 +1,11 @@
-/**
- * A cart repository on Node's built-in SQLite (node:sqlite), so there is no database
- * server to run. Each cart is one row: the cart id and its lines as JSON. Storing the
- * whole cart as one value keeps every save a single atomic write.
- */
+// One row per cart, with its lines as JSON. Storing the whole cart in one value keeps each save
+// a single write, so a crash cannot leave half a cart behind.
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { CartRepository } from './repository';
 import type { CartItem } from './types';
 
-/** Opens (or creates) the database file, makes sure the table exists, and returns the repository. */
 export function createSqliteCartRepository(databasePath: string): CartRepository {
   if (databasePath !== ':memory:') {
     mkdirSync(dirname(databasePath), { recursive: true });
@@ -48,10 +44,7 @@ export function createSqliteCartRepository(databasePath: string): CartRepository
   };
 }
 
-/**
- * Reads the stored JSON back into cart lines. A row that does not have the expected
- * shape is treated as corrupt data and throws, rather than quietly showing a wrong cart.
- */
+// A row of the wrong shape is refused rather than shown: a silently wrong cart is worse than an error.
 function parseItems(json: string): Array<[string, CartItem]> {
   const parsed: unknown = JSON.parse(json);
   if (!Array.isArray(parsed)) {
@@ -65,7 +58,6 @@ function parseItems(json: string): Array<[string, CartItem]> {
   });
 }
 
-/** Checks that a value has the fields of a cart line, with the right types. */
 function isCartItem(value: unknown): value is CartItem {
   if (typeof value !== 'object' || value === null) return false;
   const item = value as Record<string, unknown>;
