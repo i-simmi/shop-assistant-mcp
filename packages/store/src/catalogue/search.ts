@@ -6,10 +6,13 @@
  * tags, category or description (an AND match). Words are compared in a simple
  * singular form, so "phones" finds "phone" and "headphones" finds "headphone".
  */
-import { CATEGORIES, type Category, type Product } from './types';
+import type { Category, Product } from './types';
+
+/** The orders a search can return results in. */
+export const SORT_ORDERS = ['relevance', 'price_asc', 'price_desc', 'name'] as const;
 
 /** How results are ordered. "relevance" puts name matches first, then the rest by name. */
-export type SortOrder = 'relevance' | 'price_asc' | 'price_desc' | 'name';
+export type SortOrder = (typeof SORT_ORDERS)[number];
 
 /** The filters a caller can combine. Every field is optional. Prices are integer cents. */
 export interface SearchCriteria {
@@ -126,9 +129,4 @@ function compareProducts(
     case 'relevance':
       return b.score - a.score || byName;
   }
-}
-
-/** Type guard used by the tools to accept only known shelves from untrusted input. */
-export function isCategory(value: string): value is Category {
-  return (CATEGORIES as readonly string[]).includes(value);
 }

@@ -4,7 +4,7 @@ export { SEED_PRODUCTS } from './seed';
 export {
   DEFAULT_LIMIT,
   MAX_LIMIT,
-  isCategory,
+  SORT_ORDERS,
   searchProducts,
   type SearchCriteria,
   type SearchResult,
