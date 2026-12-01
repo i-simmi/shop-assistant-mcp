@@ -10,7 +10,7 @@ Chose a loop I own: the model is called, each tool call runs in this process, an
 
 Prices enter as dollars only at the tool boundary, where a model is most likely to write "499.5". Everything inside the store is cents, so totals never pick up floating point error. The text form ("$19.99") is produced in one function.
 
-## 2026-12-01: Keep her reducer and join it to the server
+## 2026-12-01: Keep the original reducer and join it to the server
 
 The original cart reducer (its action types and its Map of lines) is the cart rule, in TypeScript, in the store package. The server and the browser both run it. I added stock checks and set-quantity to it, and fixed the totals bug where each line multiplied the running total. Alternative: a server-only cart with a separate browser copy. Rejected, because two copies of the stock rules drift apart.
 

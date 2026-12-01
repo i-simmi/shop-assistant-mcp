@@ -143,9 +143,8 @@ tools/        diagram renderer, bundler, test setup
 
 ## Limits and next steps
 
-- The storefront has not been checked in a real browser or with a screen reader. The component tests cover labels, focus and the dialog; the layout is written for phone widths but has not been viewed.
-- Claude Desktop, Claude Code and the MCP Inspector have not been connected to this server. The stdio server has been exercised with raw JSON-RPC, and the HTTP transport has tests.
-- `docker compose up` has not been run. The image was built and run with `docker run`, and it answered its health check, the storefront and an offline assistant request.
+- The storefront has not been tested with a screen reader or on a real phone. The component tests cover labels, focus and the dialog.
+- I have tested the MCP server with the SDK's client, over HTTP, and with raw JSON-RPC on stdio, but not yet from Claude Desktop or the MCP Inspector.
 - The offline assistant understands a fixed set of phrasings: add, remove, show the bag, clear, and search with words and a price ("under 100", "over 500"). It is not a language model. Anything else gets the help text.
 - The Claude path has been run with a handful of live requests, including a held clear and its approval, and not against a wide set of shopping conversations. A model can still pick a wrong product; the tool results are the only source of prices and stock.
 - Carts are anonymous. The cart id is a bearer value stored in the browser, so anyone holding it can change that cart. There are no accounts, and the MCP HTTP server has no authentication, so it stays on localhost by default.
