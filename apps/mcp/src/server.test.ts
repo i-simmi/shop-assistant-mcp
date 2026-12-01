@@ -23,7 +23,6 @@ afterEach(async () => {
   store.close();
 });
 
-/** Calls a tool and parses the answer with the SDK schema, so the tests see a plain CallToolResult. */
 async function callTool(params: {
   name: string;
   arguments?: Record<string, unknown>;
@@ -31,7 +30,6 @@ async function callTool(params: {
   return CallToolResultSchema.parse(await client.callTool(params));
 }
 
-/** The text of the first content block of a tool result. */
 function textOf(result: CallToolResult): string {
   const [block] = result.content;
   return block?.type === 'text' ? block.text : '';

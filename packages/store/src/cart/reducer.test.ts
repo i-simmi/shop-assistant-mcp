@@ -20,7 +20,6 @@ const phone: ProductSnapshot = { productId: 'phone', name: 'Test Phone', priceCe
 const case_: ProductSnapshot = { productId: 'case', name: 'Test Case', priceCents: 1550, stock: 50 };
 const soldOut: ProductSnapshot = { productId: 'lamp', name: 'Test Lamp', priceCents: 2000, stock: 0 };
 
-/** Runs a list of actions from the initial state and returns the final state. */
 function run(actions: CartAction[], from: CartState = initialCartState): CartState {
   return actions.reduce(cartReducer, from);
 }

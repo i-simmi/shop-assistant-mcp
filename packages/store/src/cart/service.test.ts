@@ -3,7 +3,6 @@ import { createCatalogue } from '../catalogue/catalogue';
 import { createMemoryCartRepository } from './repository';
 import { createCartService, type CartService } from './service';
 
-/** A fresh service over the seed catalogue and an in-memory repository. */
 function freshService(): CartService {
   return createCartService(createCatalogue(), createMemoryCartRepository());
 }

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { eventsOfType, harness, stopReasons, type Harness } from './test-support';
 
-/** Sends one shopper message through the offline provider and returns the text of the final reply. */
 async function say(h: Harness, message: string): Promise<string> {
   h.events.length = 0;
   await h.assistant.sendMessage(h.session, message, h.emit, h.signal);

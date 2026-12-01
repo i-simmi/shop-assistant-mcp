@@ -16,7 +16,6 @@ beforeEach(() => {
 
 afterEach(() => store.close());
 
-/** Runs a tool by name with raw input, through the same validating path the assistant and MCP use. */
 function call(name: string, input: unknown = {}): ToolResult {
   const tool = findTool(name);
   if (!tool) throw new Error(`no tool named ${name}`);
@@ -33,7 +32,6 @@ function failed(result: ToolResult): ToolFailure {
   return result as ToolFailure;
 }
 
-/** The cart lines from a successful cart-returning result. */
 function cartItems(result: ToolResult): Array<{ productId: string; quantity: number }> {
   const data = succeeded(result).data;
   const cart = data.cart as { items: Array<{ productId: string; quantity: number }> };
@@ -73,7 +71,6 @@ describe('the registry', () => {
   });
 });
 
-/** Walks a JSON Schema tree and collects the keyword names it finds. */
 function keywordsIn(node: unknown, found = new Set<string>()): Set<string> {
   if (Array.isArray(node)) node.forEach((child) => keywordsIn(child, found));
   else if (typeof node === 'object' && node !== null) {

@@ -26,7 +26,6 @@ const cart: ApiCart = {
   totalCents: 25800,
 };
 
-/** An assistant whose turns replay the given events. */
 function scripted(turns: AssistantEvent[][]): AssistantApi & { send: ReturnType<typeof vi.fn>; confirm: ReturnType<typeof vi.fn> } {
   let next = 0;
   const play = async (onEvent: EventHandler) => {

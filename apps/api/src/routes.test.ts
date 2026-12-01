@@ -26,7 +26,6 @@ function json(body: unknown): RequestInit {
   return { method: 'POST', headers: CART, body: JSON.stringify(body) };
 }
 
-/** Reads a server-sent event body into its events, in order. */
 async function readEvents(response: Response): Promise<AssistantEvent[]> {
   const blocks = (await response.text()).split('\n\n').filter((block) => block.trim().length > 0);
   return blocks.map((block) => {

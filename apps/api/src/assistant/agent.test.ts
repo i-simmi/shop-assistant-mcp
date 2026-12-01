@@ -42,6 +42,10 @@ describe('agent loop with a scripted model', () => {
       'tool_result',
       'tool_result',
     ]);
+    expect(
+      Array.isArray(resultMessage?.content) &&
+        resultMessage.content.flatMap((b) => (b.type === 'tool_result' ? [b.tool_use_id] : [])),
+    ).toEqual(['t1', 't2']);
     expect(expectToolResult(provider.requests[1]?.messages ?? [], 't2').content).toContain('"total"');
   });
 
